@@ -1103,7 +1103,9 @@ that the service is free.
 11. Return exactly {request.days} daily plans.
 12. Include two to four distinct suitable activities per day when the
     supplied heritage information supports them; do not repeat activities
-    merely to fill the plan.
+    merely to fill the plan. ABSOLUTE HARD CAP: never return more than
+    four activities for any single day, even when extra places look
+    appealing. Output exactly four or fewer per day. This is non-negotiable.
 13. Each day's activities must be a JSON array.
 14. Cost values must be null or numeric and non-negative.
 15. Include assumptions explaining unknown costs and estimates.
@@ -1150,28 +1152,38 @@ Required JSON structure:
 }}
 """
 
-    try:
-        # Each activity is ~100 tokens of JSON (up to 4 per day) plus
-        # assumptions, so the old 384-tokens-per-day cap truncated the JSON.
-        raw_response = generate_response(
-            prompt,
-            num_predict=min(4096, max(1024, request.days * 900)),
-            json_mode=True,
-            num_ctx=LLM_CONTEXT_TOKENS,
-        )
-    except (CloudflareTimeoutError, TimeoutError) as error:
-        raise CloudflareTimeoutError(
-            "Cloudflare Workers AI timed out generating the itinerary. "
-            "Please try again later."
-        ) from error
-    except (ConnectionError, OSError, RuntimeError) as error:
-        raise RuntimeError(
-            "Cloudflare Workers AI is unavailable. Verify "
-            "CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, and "
-            "CLOUDFLARE_TEXT_MODEL on the API host."
-        ) from error
+    def _call_llm(extra_system: str = "") -> str:
+        try:
+            # Each activity is ~100 tokens of JSON (up to 4 per day) plus
+            # assumptions, so the old 384-tokens-per-day cap truncated the JSON.
+            return generate_response(
+                prompt + extra_system,
+                num_predict=min(4096, max(1024, request.days * 900)),
+                json_mode=True,
+                num_ctx=LLM_CONTEXT_TOKENS,
+            )
+        except (CloudflareTimeoutError, TimeoutError) as error:
+            raise CloudflareTimeoutError(
+                "Cloudflare Workers AI timed out generating the itinerary. "
+                "Please try again later."
+            ) from error
+        except (ConnectionError, OSError, RuntimeError) as error:
+            raise RuntimeError(
+                "Cloudflare Workers AI is unavailable. Verify "
+                "CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, and "
+                "CLOUDFLARE_TEXT_MODEL on the API host."
+            ) from error
 
-    result = _extract_json(raw_response)
+    raw_response = _call_llm()
+    try:
+        result = _extract_json(raw_response)
+    except ValueError:
+        logger.warning("Retrying itinerary LLM once after invalid JSON.")
+        raw_response = _call_llm(
+            "\n\nREMINDER: Return ONLY one strict JSON object matching the schema. "
+            "No prose, no markdown fences, no comments.\n"
+        )
+        result = _extract_json(raw_response)
 
     itinerary = result.get("itinerary")
     assumptions = result.get("assumptions", [])
@@ -1229,10 +1241,18 @@ Required JSON structure:
             )
 
         if len(activities) > 4:
-            raise ValueError(
-                f"Each itinerary day may contain at most four activities; "
-                f"day {len(normalized_itinerary) + 1} contains "
-                f"{len(activities)}."
+            excess = len(activities) - 4
+            day_number = len(normalized_itinerary) + 1
+            logger.warning(
+                "LLM returned %d activities for day %d; keeping the first 4.",
+                len(activities),
+                day_number,
+            )
+            activities = activities[:4]
+            assumptions.append(
+                f"Day {day_number} was trimmed to 4 activities "
+                f"(dropped {excess} extra "
+                f"activit{'y' if excess == 1 else 'ies'} returned by the AI)."
             )
 
         normalized_activities = []

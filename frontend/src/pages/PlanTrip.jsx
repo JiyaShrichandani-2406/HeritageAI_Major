@@ -429,9 +429,33 @@ export default function PlanTrip() {
                 </label>
               )}
 
-              {error && (
-                <div className="mb-4"><ErrorBanner title="We could not reach the planning service" message={error.message} onRetry={() => submit({ preventDefault: () => {} })} /></div>
-              )}
+              {error && (() => {
+                const status = error.status;
+                const msg = (error.message || "").toLowerCase();
+                let title;
+                if (error.network) {
+                  title = "We could not reach the planning service";
+                } else if (status === 504 || msg.includes("timed out")) {
+                  title = "The AI took too long to respond";
+                } else if (status === 503) {
+                  title = "The planning AI is temporarily unavailable";
+                } else if (status === 422) {
+                  title = "Please adjust your trip details";
+                } else if (status === 502) {
+                  title = "The AI returned a response we couldn't use";
+                } else {
+                  title = "Something went wrong generating your itinerary";
+                }
+                return (
+                  <div className="mb-4">
+                    <ErrorBanner
+                      title={title}
+                      message={error.message}
+                      onRetry={() => submit({ preventDefault: () => {} })}
+                    />
+                  </div>
+                );
+              })()}
 
               <Button
                 type="submit"

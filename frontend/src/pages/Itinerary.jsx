@@ -105,6 +105,27 @@ export default function Itinerary() {
     return { v: Math.round((verified/total)*100), e: Math.round((estimated/total)*100), u: Math.round((unknown/total)*100) };
   }, [req, res]);
 
+  const combinedTotal = useMemo(() => {
+    if (!res || !req) return 0;
+    let total = 0;
+    for (const day of res.itinerary) {
+      for (const a of day.activities) {
+        const fields = [
+          ["Entry", a.estimated_entry_cost, a.entry_cost_status],
+          ...(req.include_transport ? [["Transport", a.estimated_transport_cost, a.transport_cost_status]] : []),
+          ...(req.include_food ? [["Food", a.estimated_food_cost, a.food_cost_status]] : []),
+          ...(req.include_guides ? [["Guide", a.estimated_guide_cost, a.guide_cost_status]] : []),
+          ...(req.include_parking ? [["Parking", a.estimated_parking_cost, a.parking_cost_status]] : []),
+        ];
+        for (const [label, value, status] of fields) {
+          const r = resolveCost({ label, value, status, placeName: a.place_name, parkingVehicleType: req.parking_vehicle_type });
+          total += r.value || 0;
+        }
+      }
+    }
+    return Math.round(total);
+  }, [req, res]);
+
   if (!bundle) {
     return (
       <div>
@@ -406,18 +427,14 @@ export default function Itinerary() {
                 <Row label="Priced subtotal" value={`${formatINR(res.priced_cost_subtotal)} (verified + estimated)`} />
                 <Row
                   label="Estimated total cost"
-                  value={res.estimated_total_cost == null
-                    ? `${formatINR(res.priced_cost_subtotal)} (priced items)`
-                    : `${formatINR(res.estimated_total_cost)} (est.)`}
+                  value={`${formatINR(combinedTotal)} (est.)`}
                   valueClass="text-saffron-600 font-semibold"
                 />
-                {res.remaining_budget != null && (
-                  <Row
-                    label="Remaining budget"
-                    value={formatINR(res.remaining_budget)}
-                    valueClass="text-ink-900 font-semibold"
-                  />
-                )}
+                <Row
+                  label="Remaining budget"
+                  value={formatINR(Math.max(0, (res.budget || 0) - combinedTotal))}
+                  valueClass="text-ink-900 font-semibold"
+                />
               </div>
 
               <div className="mt-4">
@@ -436,30 +453,17 @@ export default function Itinerary() {
               </div>
 
               {(() => {
-                const pricedOnly = res.estimated_total_cost == null;
-                const effectiveTotal = pricedOnly
-                  ? (res.priced_cost_subtotal || 0)
-                  : res.estimated_total_cost;
-                const withinBudget = effectiveTotal <= (res.budget || 0);
-                const headerText = pricedOnly
-                  ? "Budget status: based on priced items"
-                  : withinBudget
-                    ? "Budget status: within budget"
-                    : "Budget status: over budget";
-                const detailText = pricedOnly
-                  ? "Total covers all items with sourced or estimated prices."
-                  : withinBudget
-                    ? "The estimated total is at or below your budget."
-                    : "The estimated total exceeds your budget — adjust days, style or interests.";
-                const toneClass = pricedOnly
-                  ? "bg-cream-200 text-ink-700"
-                  : withinBudget
-                    ? "bg-leaf-100 text-leaf-600"
-                    : "bg-rose-100 text-rose-600";
+                const withinBudget = combinedTotal <= (res.budget || 0);
                 return (
-                  <div className={`mt-4 p-3 rounded-2xl text-sm ${toneClass}`}>
-                    <div className="font-semibold">{headerText}</div>
-                    <div className="text-xs mt-1 opacity-90">{detailText}</div>
+                  <div className={`mt-4 p-3 rounded-2xl text-sm ${withinBudget ? "bg-leaf-100 text-leaf-600" : "bg-rose-100 text-rose-600"}`}>
+                    <div className="font-semibold">
+                      {withinBudget ? "Budget status: within budget" : "Budget status: over budget"}
+                    </div>
+                    <div className="text-xs mt-1 opacity-90">
+                      {withinBudget
+                        ? "The estimated total (priced items + travel approximations) is at or below your budget."
+                        : "The estimated total exceeds your budget — adjust days, style or interests."}
+                    </div>
                   </div>
                 );
               })()}

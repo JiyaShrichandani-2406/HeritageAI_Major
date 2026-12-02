@@ -49,6 +49,55 @@ def test_itinerary_generation_rejects_malformed_model_json(monkeypatch):
         )
 
 
+def test_itinerary_generation_retries_once_on_invalid_json(monkeypatch):
+    calls = {"n": 0}
+    good = (
+        '{"itinerary":[{"title":"Day 1","activities":['
+        '{"place_name":"Taj Mahal","description":"Visit the monument"}'
+        ']}],"assumptions":[]}'
+    )
+
+    def fake(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return '{"itinerary": '
+        return good
+
+    monkeypatch.setattr(
+        "backend.app.ai.itinerary_generator.generate_response", fake
+    )
+    result = generate_itinerary(
+        ItineraryRequest(destination="Agra", budget=10000, days=1),
+        heritage_context="Heritage context",
+    )
+    assert calls["n"] == 2
+    assert result["itinerary"][0]["activities"][0]["place_name"] == "Taj Mahal"
+
+
+def test_itinerary_generation_trims_more_than_four_activities(monkeypatch):
+    oversized = (
+        '{"itinerary":[{"title":"Day 1","activities":['
+        '{"place_name":"Taj Mahal","description":"Visit"},'
+        '{"place_name":"Agra Fort","description":"Explore"},'
+        '{"place_name":"Itimad-ud-Daulah","description":"Baby Taj"},'
+        '{"place_name":"Mehtab Bagh","description":"Garden"},'
+        '{"place_name":"Jama Masjid, Agra","description":"Mosque"}'
+        ']}],"assumptions":[]}'
+    )
+    monkeypatch.setattr(
+        "backend.app.ai.itinerary_generator.generate_response",
+        lambda *args, **kwargs: oversized,
+    )
+    result = generate_itinerary(
+        ItineraryRequest(destination="Agra", budget=50000, days=1),
+        heritage_context="Heritage context",
+    )
+    assert len(result["itinerary"][0]["activities"]) <= 4
+    assert any(
+        "trimmed to 4 activities" in a for a in result["assumptions"]
+    )
+
+
 def test_generated_source_url_must_be_grounded_in_context():
     context = (
         "Title: Agra Fort\n"
@@ -806,9 +855,10 @@ def test_sourced_opening_hours_preserve_ai_schedule_order(monkeypatch):
     assert any("cited visit timing" in item for item in result["assumptions"])
 
 
-def test_itinerary_generation_rejects_more_than_four_activities(
+def test_itinerary_generation_trims_more_than_four_duplicate_activities(
     monkeypatch,
 ):
+    """>4 activities are silently trimmed to 4 instead of raising."""
     activities = ",".join(
         (
             '{"place_name":"Taj Mahal","description":"Visit the monument",'
@@ -827,8 +877,10 @@ def test_itinerary_generation_rejects_more_than_four_activities(
         ),
     )
 
-    with pytest.raises(ValueError, match="at most four activities"):
-        generate_itinerary(
-            ItineraryRequest(destination="Agra", budget=10000, days=1),
-            heritage_context="Verified heritage context.",
-        )
+    result = generate_itinerary(
+        ItineraryRequest(destination="Agra", budget=10000, days=1),
+        heritage_context="Verified heritage context.",
+    )
+    # De-duplication may collapse the 4 kept Taj Mahal rows into 1.
+    assert len(result["itinerary"][0]["activities"]) <= 4
+    assert any("trimmed to 4" in a for a in result["assumptions"])
