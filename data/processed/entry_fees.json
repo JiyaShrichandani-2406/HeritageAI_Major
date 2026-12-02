@@ -1,0 +1,130 @@
+{
+  "taj-mahal": {
+    "indian_adult": 50,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI entry Rs 50 + ADA toll Rs 200 for Indians = total ticket Rs 250 at the gate. Mausoleum ticket (additional) Rs 200 for all. Foreign adult Rs 1100 + Rs 200 ADA = Rs 1300. SAARC/BIMSTEC Rs 540. Children under 15 free."
+  },
+  "agra-fort": {
+    "indian_adult": 50,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI ticket Rs 50 Indian / Rs 650 foreign / Rs 90 SAARC-BIMSTEC. Friday Rs 40 Indian. Children under 15 free."
+  },
+  "fatehpur-sikri": {
+    "indian_adult": 50,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI ticket Rs 50 Indian / Rs 610 foreign. Friday Rs 40 Indian. Jama Masjid / Buland Darwaza (Dargah) is free. Children under 15 free."
+  },
+  "akbar-tomb-sikandra": {
+    "indian_adult": 30,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI ticket Rs 30 Indian / Rs 310 foreign. Friday Rs 25 Indian. Children under 15 free."
+  },
+  "mehtab-bagh": {
+    "indian_adult": 25,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI garden ticket Rs 25 Indian / Rs 300 foreign. Children under 15 free."
+  },
+  "ram-bagh": {
+    "indian_adult": 25,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI garden ticket Rs 25 Indian / Rs 300 foreign. Children under 15 free."
+  },
+  "itimad-ud-daulah": {
+    "indian_adult": 30,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI ticket Rs 30 Indian / Rs 310 foreign. Friday Rs 25 Indian. Children under 15 free."
+  },
+  "chini-ka-rauza": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/alphabetical-list-of-monuments-uttarpradesh/",
+    "checked": "2026-12-02",
+    "notes": "ASI protected monument, no ticket; free entry for all visitors."
+  },
+  "tomb-mariam-uz-zamani": {
+    "indian_adult": 25,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://asi.nic.in/entry-fee-of-monument/",
+    "checked": "2026-12-02",
+    "notes": "ASI ticket Rs 25 Indian / Rs 300 foreign. Friday Rs 25 Indian. Children under 15 free."
+  },
+  "jama-masjid-agra": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://agra.nic.in/tourist-place/jama-masjid-agra/",
+    "checked": "2026-12-02",
+    "notes": "Active mosque; free entry for worshippers and visitors. Photography charge Rs 30 noted separately."
+  },
+  "guru-ka-taal": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "verified",
+    "source_url": "https://agra.nic.in/tourist-place/guru-ka-taal-gurudwara/",
+    "checked": "2026-12-02",
+    "notes": "Sikh gurudwara; free entry for all. Head covering required."
+  },
+  "soami-bagh-samadhi": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/soami-bagh/",
+    "checked": "2026-12-02",
+    "notes": "Religious/pilgrimage site maintained by Radhasoami Satsang; no ticket. Default for unticketed religious sites."
+  },
+  "mankameshwar-temple-agra": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/mankameshwar-temple/",
+    "checked": "2026-12-02",
+    "notes": "Hindu temple; free entry. Default for unticketed religious sites."
+  },
+  "balkeshwar-temple-agra": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/balkeshwar-temple/",
+    "checked": "2026-12-02",
+    "notes": "Default for unticketed religious sites; Hindu temple on Yamuna bank has no ticket."
+  },
+  "roman-catholic-cemetery-agra": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/roman-catholic-cemetery/",
+    "checked": "2026-12-02",
+    "notes": "Default for cemeteries and open heritage sites; no ticket counter."
+  },
+  "delhi-gate-agra": {
+    "indian_adult": 0,
+    "currency": "INR",
+    "status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/agra-fort/",
+    "checked": "2026-12-02",
+    "notes": "Default for open monument gates; the gate is viewed from outside Agra Fort and has no separate ticket."
+  }
+}

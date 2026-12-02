@@ -17,7 +17,7 @@ def test_unified_catalog_has_unique_ids_and_valid_city_relationships():
     location_ids = [location["id"] for location in [*cities, *places]]
     city_ids = {city["id"] for city in cities}
 
-    assert len(places) == 24
+    assert len(places) == 27
     assert len(location_ids) == len(set(location_ids))
     assert all(place["city_id"] in city_ids for place in places)
     assert {city["name"] for city in cities} == {
@@ -118,9 +118,14 @@ def test_same_place_name_in_different_cities_does_not_merge():
 
     catalog = _build_catalog(heritage_records, nearby_records)
 
-    assert len(catalog["places"]) == 2
+    heritage_places = [
+        place
+        for place in catalog["places"]
+        if place.get("category") != "transit_stop"
+    ]
+    assert len(heritage_places) == 2
     jaipur_place = next(
-        place for place in catalog["places"] if place["city"] == "Jaipur"
+        place for place in heritage_places if place["city"] == "Jaipur"
     )
     assert jaipur_place["source_ids"] == [
         "heritage:jaipur-same-site",

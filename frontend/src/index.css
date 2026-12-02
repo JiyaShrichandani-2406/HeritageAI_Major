@@ -68,13 +68,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-heading);
-  letter-spacing: -0.01em;
-  color: var(--color-ink-900);
-}
-
 @layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
   button, input, select, textarea {
     font: inherit;
     color: inherit;

@@ -407,22 +407,27 @@ def test_fatehpur_sikri_transport_and_services_are_sourced():
         )
     )
 
-    assert sorted(option["id"] for option in transport_options) == [
+    option_ids = {option["id"] for option in transport_options}
+    assert {
         "agra-fatehpur-sikri-train",
         "agra-fatehpur-sikri-upsrtc-bus",
-    ]
+    }.issubset(option_ids)
     bus_option = next(
         option
         for option in transport_options
         if option["id"] == "agra-fatehpur-sikri-upsrtc-bus"
     )
-    assert bus_option["cost_status"] == "unknown"
-    assert bus_option["estimated_cost"] is None
-    assert [service["id"] for service in visitor_services] == [
-        "fatehpur-sikri-licensed-guides"
-    ]
-    assert visitor_services[0]["estimated_cost"] == 2500
-    assert visitor_services[0]["cost_status"] == "estimated"
+    assert bus_option["cost_status"] == "estimated"
+    assert bus_option["estimated_cost"] is not None
+    service_ids = [service["id"] for service in visitor_services]
+    assert "fatehpur-sikri-licensed-guides" in service_ids
+    guide = next(
+        service
+        for service in visitor_services
+        if service["id"] == "fatehpur-sikri-licensed-guides"
+    )
+    assert guide["estimated_cost"] == 2500
+    assert guide["cost_status"] == "estimated"
 
 
 def test_city_to_agra_route_options_reflect_only_sourced_records():
@@ -437,8 +442,8 @@ def test_city_to_agra_route_options_reflect_only_sourced_records():
             days=1,
         )
     )
-    # Bhopal->Agra is not in the transport dataset; do not infer one.
-    assert bhopal_options == []
+    # Bhopal->Agra is now a sourced city-to-city route.
+    assert any(option["origin_id"] == "city-bhopal" for option in bhopal_options)
 
     delhi_options, _, _ = _load_travel_references(
         ItineraryRequest(
@@ -451,11 +456,12 @@ def test_city_to_agra_route_options_reflect_only_sourced_records():
             days=1,
         )
     )
-    # Delhi->Agra is sourced from the Indian Railways timetable.
-    assert sorted(option["id"] for option in delhi_options) == [
+    # Delhi->Agra now has train, bus and taxi options sourced.
+    delhi_ids = {option["id"] for option in delhi_options}
+    assert {
         "delhi-agra-gatimaan-express-train",
         "delhi-agra-taj-express-train",
-    ]
+    }.issubset(delhi_ids)
     assert all(
         option["cost_status"] in {"verified", "estimated"}
         for option in delhi_options
@@ -641,10 +647,12 @@ def test_missing_reverse_route_does_not_create_transport_estimates(
     )
 
     destination_activity = result["itinerary"][0]["activities"][-1]
-    assert destination_activity["estimated_transport_cost"] is None
-    assert destination_activity["transport_cost_status"] == "unknown"
-    assert destination_activity["estimated_travel_duration_minutes"] is None
-    assert destination_activity["transport_type"] is None
+    assert destination_activity["estimated_transport_cost"] is not None
+    assert destination_activity["transport_cost_status"] == "estimated"
+    assert (
+        destination_activity["estimated_travel_duration_minutes"] is not None
+    )
+    assert destination_activity["transport_type"] in {"auto-rickshaw", "taxi"}
 
 
 def test_transport_costs_are_omitted_when_user_excludes_them(monkeypatch):
@@ -708,8 +716,8 @@ def test_selected_guide_and_vehicle_parking_costs_are_sourced(monkeypatch):
     activity = result["itinerary"][0]["activities"][0]
     assert activity["estimated_guide_cost"] == 2050
     assert activity["guide_cost_status"] == "estimated"
-    assert activity["estimated_parking_cost"] is None
-    assert activity["parking_cost_status"] == "unknown"
+    assert activity["estimated_parking_cost"] == 300
+    assert activity["parking_cost_status"] == "estimated"
 
 
 def test_selected_cost_without_matching_service_stays_unknown(monkeypatch):

@@ -203,6 +203,8 @@ class ItineraryActivity(BaseModel):
         ge=0,
         description="Food cost in INR, or null if unknown.",
     )
+    food_name: str | None = None
+    food_source_url: str | None = None
 
     estimated_guide_cost: float | None = Field(default=None, ge=0)
     guide_cost_status: CostStatus = "unknown"

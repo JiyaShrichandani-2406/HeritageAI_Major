@@ -10,6 +10,7 @@ from backend.app.rag.retriever import get_retriever
 from backend.app.repositories.location_repository import (
     LocationRepository,
 )
+from backend.app.repositories.entry_fee_repository import EntryFeeRepository
 from backend.app.repositories.monument_info_repository import (
     get_entry_fee as _get_monument_entry_fee,
 )
@@ -53,6 +54,70 @@ _SERVICE_PLACE_ALIASES = {
     "akbar tomb": "Akbar's Tomb (Sikandra)",
     "mariam tomb": "Tomb of Mariam-uz-Zamani",
 }
+
+
+_entry_fee_repo = EntryFeeRepository()
+
+
+_AREA_FOOD_FALLBACK_IDS = {
+    "agra-general-meal-per-person",
+    "fatehpur-sikri-meal-per-person",
+    "sikandra-area-meal-per-person",
+}
+
+
+def _pick_food_fallback(
+    place_services: list[dict[str, Any]],
+    visitor_services: list[dict[str, Any]],
+    activity_city: str | None = None,
+) -> dict[str, Any] | None:
+    """Pick a food service for an activity whose food cost is still null.
+
+    Order of preference:
+    1. A food record already attached to the place by proximity.
+    2. A named restaurant (not a generic per-area average) in the same city.
+    3. A per-area meal estimate (Fatehpur Sikri, Sikandra, Agra general).
+    """
+    for service in place_services:
+        if (
+            service.get("category") == "food"
+            and service.get("estimated_cost") is not None
+        ):
+            return service
+
+    city_key = (activity_city or "").casefold().strip()
+    if city_key:
+        for service in visitor_services:
+            if service.get("category") != "food":
+                continue
+            if service.get("id") in _AREA_FOOD_FALLBACK_IDS:
+                continue
+            if service.get("estimated_cost") is None:
+                continue
+            location = (service.get("location") or "").casefold()
+            if city_key in location:
+                return service
+
+    location_blob = " ".join(
+        (service.get("location") or "")
+        for service in place_services
+    ).casefold()
+
+    preferred: list[str]
+    if "fatehpur" in location_blob or city_key == "fatehpur sikri":
+        preferred = ["fatehpur-sikri-meal-per-person"]
+    elif "sikandra" in location_blob:
+        preferred = ["sikandra-area-meal-per-person"]
+    else:
+        preferred = []
+    preferred.append("agra-general-meal-per-person")
+
+    by_id = {s.get("id"): s for s in visitor_services}
+    for candidate_id in preferred:
+        candidate = by_id.get(candidate_id)
+        if candidate and candidate.get("estimated_cost") is not None:
+            return candidate
+    return None
 
 
 class UnsupportedDestinationError(ValueError):
@@ -176,7 +241,11 @@ def _supports_destination(destination: str) -> bool:
     )
     return bool(
         city
-        and any(place["city_id"] == city["id"] for place in repository.places())
+        and any(
+            place["city_id"] == city["id"]
+            and place.get("category") != "transit_stop"
+            for place in repository.places()
+        )
     )
 
 
@@ -785,11 +854,38 @@ def _finalize_activity_order(
             fee_amount, fee_status, fee_source = _get_monument_entry_fee(
                 place_id, visitor_type="indian_adult"
             )
+            if fee_status == "unknown":
+                fee_amount, fee_status, fee_source = _entry_fee_repo.get(
+                    place_id
+                )
             if fee_status != "unknown":
                 activity["estimated_entry_cost"] = fee_amount
                 activity["entry_cost_status"] = fee_status
                 if fee_source and not activity.get("source_url"):
                     activity["source_url"] = fee_source
+
+            if activity.get("estimated_food_cost") is None:
+                activity_city = (
+                    places_by_id.get(place_id, {}).get("city")
+                    if place_id in places_by_id
+                    else None
+                )
+                food_fallback = _pick_food_fallback(
+                    place_services, visitor_services, activity_city
+                )
+                if food_fallback is not None:
+                    activity["estimated_food_cost"] = food_fallback[
+                        "estimated_cost"
+                    ]
+                    activity["food_cost_status"] = food_fallback["cost_status"]
+                    if food_fallback.get("id") not in _AREA_FOOD_FALLBACK_IDS:
+                        activity["food_name"] = food_fallback.get("name")
+                    if food_fallback.get("source_url"):
+                        activity["food_source_url"] = food_fallback[
+                            "source_url"
+                        ]
+                        if not activity.get("source_url"):
+                            activity["source_url"] = food_fallback["source_url"]
 
             activity["source_url"] = _validate_source_url(
                 activity.get("source_url"),

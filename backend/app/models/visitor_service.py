@@ -27,3 +27,5 @@ class VisitorService:
     currency: str
     cost_status: Literal["verified", "estimated", "unknown"]
     source_url: str | None
+    notes: str | None = None
+    checked: str | None = None

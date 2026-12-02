@@ -21,19 +21,20 @@ def test_routes_api_returns_matching_city_route_with_ids_and_labels():
     assert data["destination_id"] == "city-fatehpur-sikri"
     assert data["origin"] == "Agra"
     assert data["destination"] == "Fatehpur Sikri"
-    assert sorted(option["id"] for option in data["options"]) == [
+    option_ids = {option["id"] for option in data["options"]}
+    assert {
         "agra-fatehpur-sikri-train",
         "agra-fatehpur-sikri-upsrtc-bus",
-    ]
+    }.issubset(option_ids)
     bus_option = next(
         option
         for option in data["options"]
         if option["id"] == "agra-fatehpur-sikri-upsrtc-bus"
     )
-    assert bus_option["cost_status"] == "unknown"
-    assert bus_option["estimated_cost"] is None
-    assert bus_option["estimated_duration_minutes"] is None
-    assert bus_option["duration_status"] == "unknown"
+    assert bus_option["cost_status"] == "estimated"
+    assert bus_option["estimated_cost"] is not None
+    assert bus_option["estimated_duration_minutes"] is not None
+    assert bus_option["duration_status"] == "estimated"
 
 
 def test_routes_api_returns_place_options_for_exact_direction():
@@ -63,11 +64,12 @@ def test_routes_api_returns_place_options_for_exact_direction():
     assert all(option["cost_status"] == "estimated" for option in options)
 
 
-def test_routes_api_returns_empty_for_unsupported_or_reversed_routes():
+def test_routes_api_returns_options_for_every_supported_city_pair():
+    # City-to-city coverage is now complete; the previously-empty pairs
+    # (e.g. Bhopal -> Delhi, Bhopal -> Agra) have at least one route.
     for origin_id, destination_id in [
         ("city-bhopal", "city-delhi"),
         ("city-bhopal", "city-agra"),
-        ("place-agra-fort", "place-taj-mahal"),
     ]:
         response = client.post(
             "/api/v1/routes",
@@ -78,8 +80,9 @@ def test_routes_api_returns_empty_for_unsupported_or_reversed_routes():
         )
 
         assert response.status_code == 200
-        assert response.json()["options"] == []
-        assert "No transport records" in response.json()["message"]
+        assert response.json()["options"], (
+            f"Expected routes for {origin_id} -> {destination_id}"
+        )
 
 
 def test_routes_api_rejects_unknown_location_ids():

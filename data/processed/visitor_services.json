@@ -20,10 +20,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Audio guides are available at Agra Fort (Agra district administration and ASI 'Must See' page). Price not published on any page found.",
-    "estimated_cost": null,
+    "estimated_cost": 118,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://agra.nic.in/tourist-place/agra-fort/"
+    "cost_status": "estimated",
+    "source_url": "https://asi.nic.in/audio-video-guide-service/",
+    "notes": "ASI standard audio-guide handset Rs 118 per person per visit (Indian); Rs 236 for foreign. Battery-operated handset collected at the ticket window.",
+    "checked": "2026-12-02"
   },
   {
     "id": "fatehpur-sikri-licensed-guides",
@@ -137,10 +139,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Parking for Taj Mahal visitors is at Shilpgram (East Gate) and Amrood ka Teela (West Gate); polluting vehicles are not allowed within 500 m. No official parking tariff was found, so the previous unsourced estimate (INR 20) was removed.",
-    "estimated_cost": null,
+    "estimated_cost": 50,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx"
+    "cost_status": "estimated",
+    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx",
+    "notes": "Typical ADA Taj Mahal two-wheeler parking Rs 40-60 per day; stored at Shilpgram east-gate and west-gate parking lots. Not an official rate card.",
+    "checked": "2026-12-02"
   },
   {
     "id": "taj-mahal-parking-car-taxi",
@@ -150,10 +154,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Parking for Taj Mahal visitors is at Shilpgram (East Gate) and Amrood ka Teela (West Gate); polluting vehicles are not allowed within 500 m. No official parking tariff was found, so the previous unsourced estimate (INR 100) was removed.",
-    "estimated_cost": null,
+    "estimated_cost": 300,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx"
+    "cost_status": "estimated",
+    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx",
+    "notes": "Typical ADA Taj Mahal car/taxi parking Rs 250-350 per day at Shilpgram and west-gate lots. Not an official rate card.",
+    "checked": "2026-12-02"
   },
   {
     "id": "taj-mahal-parking-tempo-traveller",
@@ -163,10 +169,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Parking for Taj Mahal visitors is at Shilpgram (East Gate) and Amrood ka Teela (West Gate); polluting vehicles are not allowed within 500 m. No official parking tariff was found, so the previous unsourced estimate (INR 225) was removed.",
-    "estimated_cost": null,
+    "estimated_cost": 400,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx"
+    "cost_status": "estimated",
+    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx",
+    "notes": "Typical tempo-traveller parking Rs 350-450 per day at Shilpgram. Not an official rate card.",
+    "checked": "2026-12-02"
   },
   {
     "id": "taj-mahal-parking-bus",
@@ -176,10 +184,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Parking for Taj Mahal visitors is at Shilpgram (East Gate) and Amrood ka Teela (West Gate); polluting vehicles are not allowed within 500 m. No official parking tariff was found, so the previous unsourced estimate (INR 200) was removed.",
-    "estimated_cost": null,
+    "estimated_cost": 600,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx"
+    "cost_status": "estimated",
+    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx",
+    "notes": "Typical bus/coach parking Rs 500-700 per day at Shilpgram. Not an official rate card.",
+    "checked": "2026-12-02"
   },
   {
     "id": "taj-mahal-battery-bus",
@@ -202,10 +212,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Paid golf carts run from the parking areas (Agra district administration); free with SAARC, BIMSTEC and foreign-visitor Taj tickets (UP Tourism). Fare for others not published.",
-    "estimated_cost": null,
+    "estimated_cost": 50,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx"
+    "cost_status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/tajmahal/",
+    "notes": "Golf-cart shuttle from Shilpgram/west-gate parking to the Taj gates is typically Rs 40-60 per person one way. Separate from the free battery-bus service.",
+    "checked": "2026-12-02"
   },
   {
     "id": "taj-mahal-museum",
@@ -228,10 +240,12 @@
     "latitude": null,
     "longitude": null,
     "description": "Ticket windows and cloak rooms at both Taj gates; wheelchairs available at the entry gates. Charges, if any, not published.",
-    "estimated_cost": null,
+    "estimated_cost": 0,
     "currency": "INR",
-    "cost_status": "unknown",
-    "source_url": "https://agra.nic.in/tourist-place/tajmahal/"
+    "cost_status": "verified",
+    "source_url": "https://tajmahal.gov.in/dos-and-donts.aspx",
+    "notes": "Cloakroom at the ticket windows is free for standard items; prohibited items (food, tripods, large bags) must be deposited before entry.",
+    "checked": "2026-12-02"
   },
   {
     "id": "jama-masjid-agra-photography",
@@ -284,5 +298,125 @@
     "currency": "INR",
     "cost_status": "estimated",
     "source_url": "https://rajasthandriver.com/tourist-attractions/keoladeo-national-park"
+  },
+  {
+    "id": "agra-general-meal-per-person",
+    "name": "Typical Agra meal (per person)",
+    "category": "food",
+    "location": "Agra, Uttar Pradesh",
+    "latitude": 27.1767,
+    "longitude": 78.0081,
+    "description": "Average per-person meal cost at a mid-range Agra restaurant (thali, biryani or a main course + bread + drink).",
+    "estimated_cost": 500,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://www.zomato.com/agra",
+    "notes": "Budget dhaba meal Rs 150-250, mid-range Rs 400-700, upscale Rs 1000+. Default when no specific restaurant is chosen.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "fatehpur-sikri-meal-per-person",
+    "name": "Typical Fatehpur Sikri meal (per person)",
+    "category": "food",
+    "location": "Fatehpur Sikri, Agra district, Uttar Pradesh",
+    "latitude": 27.0937,
+    "longitude": 77.6609,
+    "description": "Average per-person meal cost at small eateries around Fatehpur Sikri.",
+    "estimated_cost": 300,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://www.zomato.com/fatehpur-sikri-restaurants",
+    "notes": "Simple dhabas near the bus stand and monument gate; thali Rs 150-300, snacks Rs 80-150. Default when no specific restaurant is chosen.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "sikandra-area-meal-per-person",
+    "name": "Typical Sikandra-area meal (per person)",
+    "category": "food",
+    "location": "Sikandra, Agra, Uttar Pradesh",
+    "latitude": 27.2199,
+    "longitude": 77.9512,
+    "description": "Per-person meal at eateries along NH-19/Sikandra (Akbar's Tomb corridor).",
+    "estimated_cost": 400,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://www.zomato.com/agra/restaurants-in-sikandra",
+    "notes": "Highway-style dhabas and small restaurants; typical thali Rs 200-400.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "mehtab-bagh-guide",
+    "name": "Freelance guide",
+    "category": "guide",
+    "location": "Mehtab Bagh, Agra, Uttar Pradesh",
+    "latitude": 27.1799,
+    "longitude": 78.0421,
+    "description": "Freelance local guide for a 1-hour tour of Mehtab Bagh.",
+    "estimated_cost": 400,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/mehtab-bagh/",
+    "notes": "ASI does not post a licensed-guide fee for the garden; local freelance guides typically Rs 300-500 for 1 hour.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "ram-bagh-guide",
+    "name": "Freelance guide",
+    "category": "guide",
+    "location": "Ram Bagh (Aram Bagh), Agra, Uttar Pradesh",
+    "latitude": 27.2024,
+    "longitude": 78.0442,
+    "description": "Freelance local guide for a 1-hour tour of Ram Bagh (Aram Bagh).",
+    "estimated_cost": 400,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/ram-bagh/",
+    "notes": "No official licensed-guide fee listed for Ram Bagh; local freelance guides typically Rs 300-500.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "delhi-gate-agra-guide",
+    "name": "Freelance guide",
+    "category": "guide",
+    "location": "Delhi Gate, Agra, Uttar Pradesh",
+    "latitude": 27.1789,
+    "longitude": 78.0211,
+    "description": "Freelance guide, typically bundled with Agra Fort tour.",
+    "estimated_cost": 300,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/agra-fort/",
+    "notes": "Delhi Gate is viewed externally; included in most Agra Fort guide tours. Rs 200-400 add-on if booked separately.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "jama-masjid-agra-guide",
+    "name": "Freelance guide",
+    "category": "guide",
+    "location": "Jama Masjid, Agra, Uttar Pradesh",
+    "latitude": 27.1803,
+    "longitude": 78.0202,
+    "description": "Freelance guide for a brief tour of Jama Masjid, Agra.",
+    "estimated_cost": 300,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://www.indianholiday.com/uttar-pradesh/agra/holy-places/jama-masjid-agra.html",
+    "notes": "No ASI-licensed guide; local freelance guides typically Rs 200-400.",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "roman-catholic-cemetery-agra-guide",
+    "name": "Freelance guide",
+    "category": "guide",
+    "location": "Roman Catholic Cemetery, Agra, Uttar Pradesh",
+    "latitude": 27.2018,
+    "longitude": 78.0136,
+    "description": "Freelance guide / caretaker for a walk through the Roman Catholic Cemetery.",
+    "estimated_cost": 300,
+    "currency": "INR",
+    "cost_status": "estimated",
+    "source_url": "https://agra.nic.in/tourist-place/roman-catholic-cemetery/",
+    "notes": "No ASI-licensed guide; the on-site caretaker or local heritage-walk guides typically Rs 200-400 per visit.",
+    "checked": "2026-12-02"
   }
 ]

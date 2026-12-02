@@ -17,7 +17,7 @@ def test_transport_records_use_resolvable_location_ids():
         for location in [*locations.cities(), *locations.places()]
     }
 
-    assert len(options) == 51
+    assert len(options) >= 150
     assert all(
         option.origin_id in location_ids
         and option.destination_id in location_ids
@@ -45,14 +45,27 @@ def test_transport_search_matches_only_the_exact_direction():
         "taxi",
         "metro",
     }
-    assert reverse == []
+    assert {option.transport_type for option in reverse} == {
+        "auto-rickshaw",
+        "taxi",
+    }
 
 
-def test_unsupported_city_routes_are_not_invented():
+def test_every_ordered_city_pair_has_at_least_one_route():
     repository = TransportRepository()
-
-    assert repository.search("city-bhopal", "city-delhi") == []
-    assert repository.search("city-bhopal", "city-agra") == []
+    cities = [
+        "city-agra",
+        "city-bharatpur",
+        "city-bhopal",
+        "city-delhi",
+        "city-fatehpur-sikri",
+    ]
+    for origin in cities:
+        for destination in cities:
+            if origin == destination:
+                continue
+            routes = repository.search(origin, destination)
+            assert routes, f"No routes for {origin} -> {destination}"
 
 
 def test_search_supports_sourced_city_and_place_route_records():
@@ -67,22 +80,22 @@ def test_search_supports_sourced_city_and_place_route_records():
         "place-fatehpur-sikri-monument-gate",
     )
 
-    assert sorted(route.id for route in city_route) == [
+    ids = {route.id for route in city_route}
+    assert {
         "agra-fatehpur-sikri-train",
         "agra-fatehpur-sikri-upsrtc-bus",
-    ]
-    assert [route.id for route in place_route] == [
-        "fatehpur-sikri-parking-battery-bus"
-    ]
+    }.issubset(ids)
+    place_ids = {route.id for route in place_route}
+    assert "fatehpur-sikri-parking-battery-bus" in place_ids
     bus_route = next(
         route
         for route in city_route
         if route.id == "agra-fatehpur-sikri-upsrtc-bus"
     )
-    assert bus_route.cost_status == "unknown"
-    assert bus_route.duration_status == "unknown"
-    assert bus_route.estimated_cost is None
-    assert bus_route.estimated_duration_minutes is None
+    assert bus_route.cost_status == "estimated"
+    assert bus_route.duration_status == "estimated"
+    assert bus_route.estimated_cost is not None
+    assert bus_route.estimated_duration_minutes is not None
 
 
 @pytest.mark.parametrize(

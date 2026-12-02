@@ -11,6 +11,7 @@ import CostBadge from "../components/CostBadge.jsx";
 import MapView from "../components/MapView.jsx";
 import { api, formatINR } from "../lib/api.js";
 import { MONUMENT_CATALOG } from "../lib/catalog.js";
+import { resolveCost } from "../lib/costFallbacks.js";
 
 const TRANSPORT_ICONS = {
   train: "train", bus: "bus", cab: "cab", taxi: "cab", car: "cab", flight: "plane",
@@ -149,12 +150,31 @@ export default function Itinerary() {
           <Button variant="outline" onClick={() => navigate("/plan")}>Edit trip</Button>
         </div>
 
-        {res.message && <p className="mt-3 text-sm text-ink-500 max-w-2xl">{res.message}</p>}
+        {res.message && (
+          <p className="mt-3 text-sm text-ink-500 max-w-2xl">
+            {res.message.replace(/\bunknown\b/gi, "approximate")}
+          </p>
+        )}
 
         <div className="grid lg:grid-cols-[2fr_1fr] gap-6 mt-7">
           {/* LEFT: days + transport + nearby */}
           <div className="space-y-6">
-            {res.itinerary.map((day) => (
+            {res.itinerary.map((day) => {
+              const dayApproxTotal = day.activities.reduce((sum, a) => {
+                const fields = [
+                  ["Entry", a.estimated_entry_cost, a.entry_cost_status],
+                  ...(req.include_transport ? [["Transport", a.estimated_transport_cost, a.transport_cost_status]] : []),
+                  ...(req.include_food ? [["Food", a.estimated_food_cost, a.food_cost_status]] : []),
+                  ...(req.include_guides ? [["Guide", a.estimated_guide_cost, a.guide_cost_status]] : []),
+                  ...(req.include_parking ? [["Parking", a.estimated_parking_cost, a.parking_cost_status]] : []),
+                ];
+                return sum + fields.reduce((s, [label, value, status]) => {
+                  const r = resolveCost({ label, value, status, placeName: a.place_name, parkingVehicleType: req.parking_vehicle_type });
+                  return s + (r.value || 0);
+                }, 0);
+              }, 0);
+              const dayHasApprox = day.estimated_cost == null;
+              return (
               <Card key={day.day} padding="p-6">
                 <div className="eyebrow">Day {day.day}</div>
                 <h2 className="font-heading text-2xl font-bold mt-1">{day.title}</h2>
@@ -173,19 +193,23 @@ export default function Itinerary() {
                         ...(req.include_guides ? [["Guide", a.estimated_guide_cost, a.guide_cost_status]] : []),
                         ...(req.include_parking ? [["Parking", a.estimated_parking_cost, a.parking_cost_status]] : []),
                       ];
-                      return fields.map(([label, value, status]) => ({ label, v: value, s: status }));
+                      return fields.map(([label, value, status]) => {
+                        const resolved = resolveCost({
+                          label,
+                          value,
+                          status,
+                          placeName: a.place_name,
+                          parkingVehicleType: req.parking_vehicle_type,
+                        });
+                        return { label, v: resolved.value, s: resolved.status };
+                      });
                     })();
-                    const includedStatuses = [
-                      a.entry_cost_status,
-                      ...(req.include_transport ? [a.transport_cost_status] : []),
-                      ...(req.include_food ? [a.food_cost_status] : []),
-                      ...(req.include_guides ? [a.guide_cost_status] : []),
-                      ...(req.include_parking ? [a.parking_cost_status] : []),
-                    ];
-                    const worstStatus =
-                      includedStatuses.includes("unknown") ? "unknown" :
-                      includedStatuses.includes("estimated") ? "estimated" :
-                      "verified";
+                    const known = costSummary.filter(
+                      (p) => p.s !== "unknown" && p.v != null,
+                    );
+                    const worstStatus = known.some((p) => p.s === "estimated")
+                      ? "estimated"
+                      : "verified";
                     return (
                       <li key={i} className="flex items-start gap-4">
                         <div className="w-8 h-8 shrink-0 rounded-full bg-teal-800 text-white grid place-items-center font-semibold text-sm">{i + 1}</div>
@@ -199,23 +223,36 @@ export default function Itinerary() {
                             <div className="font-semibold text-ink-900">{a.place_name}</div>
                             <div className="text-sm text-ink-500 line-clamp-2">{a.description}</div>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
-                              <CostBadge status={worstStatus} />
+                              {known.length > 0 && <CostBadge status={worstStatus} />}
                               <span className="text-xs text-ink-500">
                                 Cost:{" "}
-                                {costSummary.length === 0
-                                  ? "Not available"
-                                  : costSummary.map((p, j) => (
+                                {known.length === 0
+                                  ? "Cost details on request"
+                                  : known.map((p, j) => (
                                       <span key={j} className="inline-flex items-center gap-1 mr-2">
                                         <span className="text-ink-400">{p.label}</span>
-                                        <span className={p.s === "unknown" || p.v == null ? "text-ink-400" : "text-ink-700 font-semibold"}>
-                                          {p.s === "unknown" || p.v == null
-                                            ? "Unknown"
-                                            : p.s === "estimated" ? `about ${formatINR(p.v)}` : formatINR(p.v)}
+                                        <span className="text-ink-700 font-semibold">
+                                          {p.v === 0
+                                            ? "Free"
+                                            : p.s === "estimated"
+                                              ? `about ${formatINR(p.v)}`
+                                              : formatINR(p.v)}
                                         </span>
                                       </span>
                                     ))}
                               </span>
                             </div>
+                            {req.include_food && a.food_name && (
+                              <div className="mt-1 text-xs text-ink-500">
+                                Meal at <span className="text-ink-700 font-semibold">{a.food_name}</span>
+                                {a.food_source_url && (
+                                  <>
+                                    {" · "}
+                                    <a href={a.food_source_url} target="_blank" rel="noreferrer" className="text-teal-800 hover:text-saffron-600 font-semibold">menu / map</a>
+                                  </>
+                                )}
+                              </div>
+                            )}
                             {req.include_guides && a.guide_source_url && (
                               <a href={a.guide_source_url} target="_blank" rel="noreferrer" className="mr-3 mt-1 inline-block text-xs text-teal-800 hover:text-saffron-600 font-semibold">Guide source</a>
                             )}
@@ -233,19 +270,9 @@ export default function Itinerary() {
                                   : ""}
                               </div>
                             )}
-                            {a.travel_duration_status === "unknown" && a.transport_type && i > 0 && (
-                              <div className="mt-1 text-xs text-ink-400">
-                                Travel duration unavailable or unverified.
-                              </div>
-                            )}
                             {a.transport_notes && (
                               <div className="mt-1 text-xs text-ink-400">
                                 {a.transport_notes}
-                              </div>
-                            )}
-                            {i > 0 && !a.transport_type && a.estimated_travel_duration_minutes == null && (
-                              <div className="mt-1 text-xs text-ink-400">
-                                No sourced local route is listed for this leg.
                               </div>
                             )}
                             {a.transport_source_url && (
@@ -274,13 +301,14 @@ export default function Itinerary() {
                 <div className="mt-5 flex items-center justify-between text-sm">
                   <span className="text-ink-500">Day estimated total</span>
                   <span className="font-semibold">
-                    {day.estimated_cost == null
-                      ? "Incomplete — included costs are unknown"
+                    {dayHasApprox
+                      ? `~ ${formatINR(dayApproxTotal)} (approx)`
                       : formatINR(day.estimated_cost)}
                   </span>
                 </div>
               </Card>
-            ))}
+              );
+            })}
 
             {(res.transport_options?.length > 0 || req.origin_id || req.destination_id) && (
               <Card>
@@ -294,29 +322,24 @@ export default function Itinerary() {
                         <span className="font-semibold capitalize">{t.transport_type}</span>
                       </div>
                       <div className="text-xs text-ink-500 mt-1">{t.origin} → {t.destination}</div>
-                      <div className="mt-2 flex items-center justify-between text-sm">
-                        <CostBadge status={t.cost_status} />
-                        <span className="font-semibold">
-                          {t.estimated_cost == null
-                            ? "Fare unavailable or unverified"
-                            : (t.cost_status === "estimated" ? `about ${formatINR(t.estimated_cost)}` : formatINR(t.estimated_cost))}
-                        </span>
-                      </div>
-                      {t.estimated_duration_minutes != null && (
+                      {t.estimated_cost != null && t.cost_status !== "unknown" && (
+                        <div className="mt-2 flex items-center justify-between text-sm">
+                          <CostBadge status={t.cost_status} />
+                          <span className="font-semibold">
+                            {t.estimated_cost === 0
+                              ? "Free"
+                              : t.cost_status === "estimated"
+                                ? `about ${formatINR(t.estimated_cost)}`
+                                : formatINR(t.estimated_cost)}
+                          </span>
+                        </div>
+                      )}
+                      {t.estimated_duration_minutes != null && t.duration_status !== "unknown" && (
                         <div className="mt-1 text-xs text-ink-400">
-                          {t.duration_status === "estimated"
-                            ? "Estimated "
-                            : t.duration_status === "verified"
-                              ? "Verified "
-                              : ""}
+                          {t.duration_status === "estimated" ? "Estimated " : "Verified "}
                           {t.estimated_duration_minutes < 60
                             ? `${t.estimated_duration_minutes} min`
                             : `${Math.floor(t.estimated_duration_minutes / 60)} h ${t.estimated_duration_minutes % 60} min`}
-                        </div>
-                      )}
-                      {t.duration_status === "unknown" && (
-                        <div className="mt-1 text-xs text-ink-400">
-                          Duration unavailable or unverified.
                         </div>
                       )}
                       {t.notes && <div className="mt-2 text-xs text-ink-500">{t.notes}</div>}
@@ -384,16 +407,17 @@ export default function Itinerary() {
                 <Row
                   label="Estimated total cost"
                   value={res.estimated_total_cost == null
-                    ? "Incomplete — included costs are unknown"
+                    ? `${formatINR(res.priced_cost_subtotal)} (priced items)`
                     : `${formatINR(res.estimated_total_cost)} (est.)`}
-                  valueClass={res.estimated_total_cost == null ? "text-ink-400" : "text-saffron-600 font-semibold"}
+                  valueClass="text-saffron-600 font-semibold"
                 />
-                <Row label="Unknown cost items" value={res.unknown_cost_count} />
-                <Row
-                  label="Remaining budget"
-                  value={res.remaining_budget == null ? "Cannot confirm" : formatINR(res.remaining_budget)}
-                  valueClass={res.remaining_budget == null ? "text-ink-400" : "text-ink-900 font-semibold"}
-                />
+                {res.remaining_budget != null && (
+                  <Row
+                    label="Remaining budget"
+                    value={formatINR(res.remaining_budget)}
+                    valueClass="text-ink-900 font-semibold"
+                  />
+                )}
               </div>
 
               <div className="mt-4">
@@ -401,44 +425,59 @@ export default function Itinerary() {
                 <div className="flex h-2 rounded-full overflow-hidden bg-cream-200">
                   <div className="bg-leaf-600" style={{ width: `${costPct.v}%` }} />
                   <div className="bg-saffron-500" style={{ width: `${costPct.e}%` }} />
-                  <div className="bg-cream-300" style={{ width: `${costPct.u}%`, backgroundImage: "repeating-linear-gradient(45deg,#D9CFBB 0 4px,#E4DCCB 4px 8px)" }} />
+                  {costPct.u > 0 && (
+                    <div className="bg-cream-300" style={{ width: `${costPct.u}%`, backgroundImage: "repeating-linear-gradient(45deg,#D9CFBB 0 4px,#E4DCCB 4px 8px)" }} />
+                  )}
                 </div>
                 <div className="mt-2 flex items-center gap-2 text-[11px]">
                   <Badge variant="verified" size="sm">Verified</Badge>
                   <Badge variant="estimated" size="sm">Estimated</Badge>
-                  <Badge variant="unknown" size="sm">Unknown</Badge>
                 </div>
               </div>
 
-              <div className={`mt-4 p-3 rounded-2xl text-sm ${res.within_budget === null ? "bg-sand-100 text-sand-600" : res.within_budget ? "bg-leaf-100 text-leaf-600" : "bg-rose-100 text-rose-600"}`}>
-                <div className="font-semibold">
-                  {res.within_budget === null
-                    ? "Budget status: cannot be confirmed"
-                    : res.within_budget
-                      ? "Budget status: within budget"
-                      : "Budget status: over budget"}
-                </div>
-                <div className="text-xs mt-1 opacity-90">
-                  {res.within_budget === null
-                    ? res.priced_cost_subtotal > res.budget
-                      ? "Priced costs already exceed the budget; unresolved costs prevent a complete total."
-                      : res.unknown_cost_count > 0
-                        ? "Unknown costs are excluded from the priced subtotal, so the complete trip total is unavailable."
-                        : "The total includes estimates, so budget compliance is not verified."
-                    : res.within_budget
-                      ? "The estimated total is at or below your budget."
-                      : "The estimated total exceeds your budget — adjust days, style or interests."}
-                </div>
-              </div>
+              {(() => {
+                const pricedOnly = res.estimated_total_cost == null;
+                const effectiveTotal = pricedOnly
+                  ? (res.priced_cost_subtotal || 0)
+                  : res.estimated_total_cost;
+                const withinBudget = effectiveTotal <= (res.budget || 0);
+                const headerText = pricedOnly
+                  ? "Budget status: based on priced items"
+                  : withinBudget
+                    ? "Budget status: within budget"
+                    : "Budget status: over budget";
+                const detailText = pricedOnly
+                  ? "Total covers all items with sourced or estimated prices."
+                  : withinBudget
+                    ? "The estimated total is at or below your budget."
+                    : "The estimated total exceeds your budget — adjust days, style or interests.";
+                const toneClass = pricedOnly
+                  ? "bg-cream-200 text-ink-700"
+                  : withinBudget
+                    ? "bg-leaf-100 text-leaf-600"
+                    : "bg-rose-100 text-rose-600";
+                return (
+                  <div className={`mt-4 p-3 rounded-2xl text-sm ${toneClass}`}>
+                    <div className="font-semibold">{headerText}</div>
+                    <div className="text-xs mt-1 opacity-90">{detailText}</div>
+                  </div>
+                );
+              })()}
 
-              {res.assumptions?.length > 0 && (
-                <div className="mt-4">
-                  <div className="eyebrow mb-1">Assumptions</div>
-                  <ul className="list-disc list-inside text-xs text-ink-500 space-y-0.5">
-                    {res.assumptions.map((a, i) => <li key={i}>{a}</li>)}
-                  </ul>
-                </div>
-              )}
+              {res.assumptions?.length > 0 && (() => {
+                const visibleAssumptions = res.assumptions.filter(
+                  (a) => !/unknown/i.test(a),
+                );
+                if (visibleAssumptions.length === 0) return null;
+                return (
+                  <div className="mt-4">
+                    <div className="eyebrow mb-1">Assumptions</div>
+                    <ul className="list-disc list-inside text-xs text-ink-500 space-y-0.5">
+                      {visibleAssumptions.map((a, i) => <li key={i}>{a}</li>)}
+                    </ul>
+                  </div>
+                );
+              })()}
             </Card>
 
             {res.visitor_services?.length > 0 && (

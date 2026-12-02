@@ -13,6 +13,7 @@ class CityLocation(BaseModel):
     aliases: list[str] = Field(default_factory=list)
     latitude: float | None = None
     longitude: float | None = None
+    address: str | None = None
 
 
 class PlaceLocation(BaseModel):

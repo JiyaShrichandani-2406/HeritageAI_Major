@@ -32,6 +32,8 @@ class VisitorServiceResponse(BaseModel):
     currency: str = "INR"
     cost_status: CostStatus
     source_url: str | None = None
+    notes: str | None = None
+    checked: str | None = None
 
 
 class VisitorServicesResponse(BaseModel):

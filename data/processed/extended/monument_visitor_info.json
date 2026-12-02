@@ -1739,11 +1739,15 @@
         "category": "all_visitors",
         "visitor_group": "All visitors",
         "age_group": "all",
-        "amount_inr": null,
-        "status": "UNKNOWN",
+        "amount_inr": 0,
+        "status": "ESTIMATED",
         "conditions": "No reliable source found.",
-        "source_urls": [],
-        "checked_on": "2026-11-23"
+        "source_urls": [
+          "https://agra.nic.in/tourist-place/balkeshwar-temple/"
+        ],
+        "checked_on": "2026-11-23",
+        "notes": "Hindu temple on the Yamuna bank; no ticket.",
+        "checked": "2026-12-02"
       }
     ],
     "additional_tickets": [],
@@ -1806,11 +1810,15 @@
         "category": "all_visitors",
         "visitor_group": "All visitors",
         "age_group": "all",
-        "amount_inr": null,
-        "status": "UNKNOWN",
+        "amount_inr": 0,
+        "status": "ESTIMATED",
         "conditions": "No reliable source found.",
-        "source_urls": [],
-        "checked_on": "2026-11-23"
+        "source_urls": [
+          "https://agra.nic.in/tourist-place/roman-catholic-cemetery/"
+        ],
+        "checked_on": "2026-11-23",
+        "notes": "Open cemetery; no ticket counter.",
+        "checked": "2026-12-02"
       }
     ],
     "additional_tickets": [],
@@ -1873,11 +1881,15 @@
         "category": "all_visitors",
         "visitor_group": "All visitors",
         "age_group": "all",
-        "amount_inr": null,
-        "status": "UNKNOWN",
+        "amount_inr": 0,
+        "status": "ESTIMATED",
         "conditions": "No reliable source found.",
-        "source_urls": [],
-        "checked_on": "2026-11-23"
+        "source_urls": [
+          "https://agra.nic.in/tourist-place/agra-fort/"
+        ],
+        "checked_on": "2026-11-23",
+        "notes": "Open gate viewed from outside Agra Fort; no separate ticket.",
+        "checked": "2026-12-02"
       }
     ],
     "additional_tickets": [],

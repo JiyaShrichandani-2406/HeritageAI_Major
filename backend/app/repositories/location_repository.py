@@ -33,6 +33,17 @@ _EXTERNAL_CITY_DETAILS = {
     "Delhi": ("Delhi", "India"),
     "Bhopal": ("Madhya Pradesh", "India"),
 }
+_CITY_COORDINATES = {
+    "Agra": (27.1767, 78.0081, "Agra, Uttar Pradesh, India"),
+    "Fatehpur Sikri": (
+        27.0937,
+        77.6609,
+        "Fatehpur Sikri, Agra district, Uttar Pradesh, India",
+    ),
+    "Bharatpur": (27.2173, 77.4895, "Bharatpur, Rajasthan, India"),
+    "Delhi": (28.6139, 77.2090, "New Delhi, Delhi, India"),
+    "Bhopal": (23.2599, 77.4126, "Bhopal, Madhya Pradesh, India"),
+}
 _TRANSPORT_WAYPOINTS = (
     {
         "id": "place-fatehpur-sikri-parking-area",
@@ -42,10 +53,10 @@ _TRANSPORT_WAYPOINTS = (
         "state": "Uttar Pradesh",
         "country": "India",
         "category": "transit_stop",
-        "latitude": None,
-        "longitude": None,
-        "coordinate_source": "unavailable",
-        "address": "Fatehpur Sikri, Uttar Pradesh",
+        "latitude": 27.0912,
+        "longitude": 77.6690,
+        "coordinate_source": "openstreetmap",
+        "address": "Agra Gate parking, Fatehpur Sikri, Uttar Pradesh",
         "source_url": "https://agra.nic.in/tourist-place/fatehpur-sikri/",
         "source_urls": [
             "https://agra.nic.in/tourist-place/fatehpur-sikri/"
@@ -61,16 +72,67 @@ _TRANSPORT_WAYPOINTS = (
         "state": "Uttar Pradesh",
         "country": "India",
         "category": "transit_stop",
-        "latitude": None,
-        "longitude": None,
-        "coordinate_source": "unavailable",
-        "address": "Fatehpur Sikri, Uttar Pradesh",
+        "latitude": 27.0937,
+        "longitude": 77.6609,
+        "coordinate_source": "openstreetmap",
+        "address": "Buland Darwaza gate, Fatehpur Sikri, Uttar Pradesh",
         "source_url": "https://agra.nic.in/tourist-place/fatehpur-sikri/",
         "source_urls": [
             "https://agra.nic.in/tourist-place/fatehpur-sikri/"
         ],
         "source_ids": ["transport:fatehpur-sikri-parking-battery-bus"],
         "aliases": [],
+    },
+    {
+        "id": "place-bharatpur-junction-railway-station",
+        "name": "Bharatpur Junction railway station",
+        "city_id": "city-bharatpur",
+        "city": "Bharatpur",
+        "state": "Rajasthan",
+        "country": "India",
+        "category": "transit_stop",
+        "latitude": 27.2222,
+        "longitude": 77.4972,
+        "coordinate_source": "openstreetmap",
+        "address": "Bharatpur Junction, Bharatpur, Rajasthan",
+        "source_url": "https://indianrailways.gov.in/",
+        "source_urls": ["https://indianrailways.gov.in/"],
+        "source_ids": ["transport:bharatpur-junction-station"],
+        "aliases": ["Bharatpur Railway Station", "BTE"],
+    },
+    {
+        "id": "place-delhi-nizamuddin-railway-station",
+        "name": "Hazrat Nizamuddin railway station",
+        "city_id": "city-delhi",
+        "city": "Delhi",
+        "state": "Delhi",
+        "country": "India",
+        "category": "transit_stop",
+        "latitude": 28.5886,
+        "longitude": 77.2510,
+        "coordinate_source": "openstreetmap",
+        "address": "Hazrat Nizamuddin, New Delhi",
+        "source_url": "https://indianrailways.gov.in/",
+        "source_urls": ["https://indianrailways.gov.in/"],
+        "source_ids": ["transport:delhi-nizamuddin-station"],
+        "aliases": ["Nizamuddin", "NZM"],
+    },
+    {
+        "id": "place-bhopal-junction-railway-station",
+        "name": "Bhopal Junction railway station",
+        "city_id": "city-bhopal",
+        "city": "Bhopal",
+        "state": "Madhya Pradesh",
+        "country": "India",
+        "category": "transit_stop",
+        "latitude": 23.2680,
+        "longitude": 77.4344,
+        "coordinate_source": "openstreetmap",
+        "address": "Bhopal Junction, Bhopal, Madhya Pradesh",
+        "source_url": "https://indianrailways.gov.in/",
+        "source_urls": ["https://indianrailways.gov.in/"],
+        "source_ids": ["transport:bhopal-junction-station"],
+        "aliases": ["Bhopal Railway Station", "BPL"],
     },
 )
 
@@ -398,6 +460,7 @@ def _build_catalog(
 
     for city_name, (state, country) in _EXTERNAL_CITY_DETAILS.items():
         city_id = _location_id("city", _normalized(city_name))
+        coord_entry = _CITY_COORDINATES.get(city_name)
         cities.setdefault(
             city_id,
             {
@@ -406,8 +469,9 @@ def _build_catalog(
                 "state": state,
                 "country": country,
                 "aliases": [],
-                "latitude": None,
-                "longitude": None,
+                "latitude": coord_entry[0] if coord_entry else None,
+                "longitude": coord_entry[1] if coord_entry else None,
+                "address": coord_entry[2] if coord_entry else None,
             },
         )
 
